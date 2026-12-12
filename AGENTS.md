@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Deal, role, ban and conversation changes go through SECURITY DEFINER Postgres functions called with `supabase.rpc`; those tables grant clients SELECT only. Why: clients must never write escrow or permission state directly.
+- Public pages (market, listing) read through server functions in `src/lib/market.functions.ts`; signed-in pages live under `src/routes/_authenticated/` and use the browser client. Why: the session exists only in the browser.
+- Storage buckets are private (the workspace blocks public buckets); show images through signed URLs from `src/lib/images.ts`.
+- The UI is Arabic RTL: use logical Tailwind classes (ms/me/ps/pe/text-start) and semantic color tokens only.
