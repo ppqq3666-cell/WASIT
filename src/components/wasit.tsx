@@ -11,13 +11,14 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button, type ButtonProps } from "@/components/ui/button";
+import { Gamepad2 } from "lucide-react";
 import type { Tone } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export const fieldClass =
   "w-full rounded-xl border border-input bg-background px-3 py-2.5 text-base text-foreground placeholder:text-muted-foreground outline-hidden transition-colors focus:border-primary focus:ring-1 focus:ring-primary disabled:opacity-50";
 
-export const cardClass = "rounded-2xl border border-border bg-card p-4";
+export const cardClass = "rounded-2xl border border-border bg-card p-4 shadow-sm";
 
 export function LogoMark({ className }: { className?: string }) {
   return (
@@ -61,7 +62,15 @@ export function StatusBadge({ label, tone }: { label: string; tone: Tone }) {
   );
 }
 
-export function PageTitle({ title, hint, action }: { title: string; hint?: string; action?: ReactNode }) {
+export function PageTitle({
+  title,
+  hint,
+  action,
+}: {
+  title: string;
+  hint?: string;
+  action?: ReactNode;
+}) {
   return (
     <div className="mb-5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
       <div className="min-w-0">
@@ -73,11 +82,24 @@ export function PageTitle({ title, hint, action }: { title: string; hint?: strin
   );
 }
 
-export function EmptyState({ title, hint, action }: { title: string; hint?: string; action?: ReactNode }) {
+export function EmptyState({
+  title,
+  hint,
+  action,
+}: {
+  title: string;
+  hint?: string;
+  action?: ReactNode;
+}) {
   return (
-    <div className="rounded-2xl border border-dashed border-border bg-surface px-6 py-12 text-center">
-      <p className="text-lg font-bold">{title}</p>
-      {hint ? <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">{hint}</p> : null}
+    <div className="rounded-3xl border border-dashed border-border bg-card px-6 py-12 text-center shadow-sm">
+      <span className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+        <Gamepad2 className="size-7" />
+      </span>
+      <p className="mt-4 text-lg font-extrabold">{title}</p>
+      {hint ? (
+        <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted-foreground">{hint}</p>
+      ) : null}
       {action ? <div className="mt-5 flex justify-center">{action}</div> : null}
     </div>
   );
@@ -108,7 +130,14 @@ type ConfirmProps = Omit<ButtonProps, "onClick"> & {
   onConfirm: () => void | Promise<void>;
 };
 
-export function ConfirmButton({ title, description, confirmLabel, onConfirm, children, ...button }: ConfirmProps) {
+export function ConfirmButton({
+  title,
+  description,
+  confirmLabel,
+  onConfirm,
+  children,
+  ...button
+}: ConfirmProps) {
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>

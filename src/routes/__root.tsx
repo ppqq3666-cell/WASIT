@@ -16,6 +16,7 @@ import { AppShell } from "@/components/app-shell";
 import { Toaster } from "@/components/ui/sonner";
 import { AUTH_KEY } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
+import { useTheme } from "@/hooks/use-theme";
 
 function NotFoundComponent() {
   return (
@@ -49,9 +50,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   return (
     <div className="flex min-h-[60vh] items-center justify-center px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          تعذّر تحميل الصفحة
-        </h1>
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">تعذّر تحميل الصفحة</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           حدث خطأ من جهتنا. حاول مجدداً أو عد إلى الرئيسية.
         </p>
@@ -85,15 +84,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "وسيط WASIT — وسيط آمن لبيع وشراء المنتجات الرقمية" },
+      { title: "WASIT — سوق حسابات الألعاب في العراق" },
       {
         name: "description",
-        content: "وسيط WASIT: بيع واشترِ الألعاب والبرامج والحسابات والمنتجات الرقمية بالدينار العراقي عبر وسيط يضمن حق البائع والمشتري.",
+        content:
+          "سوق عراقي متخصص في حسابات الألعاب بالدينار العراقي، مع مراجعة يدوية للصفقات وإجراءات واضحة للطرفين.",
       },
       { property: "og:title", content: "وسيط WASIT" },
       {
         property: "og:description",
-        content: "وسيط آمن بين البائع والمشتري للألعاب والبرامج والمنتجات الرقمية في العراق.",
+        content: "وسيط WASIT — حسابات ألعاب وصفقات منظمة في العراق.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -135,6 +135,7 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
+  const { theme, toggleTheme } = useTheme();
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => {
@@ -148,11 +149,11 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <AppShell>
+      <AppShell theme={theme} onThemeToggle={toggleTheme}>
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
       </AppShell>
-      <Toaster position="top-center" dir="rtl" theme="dark" richColors />
+      <Toaster position="top-center" dir="rtl" theme={theme} richColors />
     </QueryClientProvider>
   );
 }
