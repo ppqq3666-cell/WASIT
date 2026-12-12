@@ -1,5 +1,12 @@
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import { Link, createFileRoute, notFound, useNavigate, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
+import {
+  Link,
+  createFileRoute,
+  notFound,
+  useNavigate,
+  useRouter,
+  type ErrorComponentProps,
+} from "@tanstack/react-router";
 import { MessageCircle, ShieldCheck, Star } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -31,9 +38,15 @@ export const Route = createFileRoute("/listing/$id")({
     meta: loaderData
       ? [
           { title: `${loaderData.title} — وسيط WASIT` },
-          { name: "description", content: `${loaderData.title} بسعر ${loaderData.price_iqd} دينار عراقي عبر وسيط WASIT.` },
+          {
+            name: "description",
+            content: `${loaderData.title} بسعر ${loaderData.price_iqd} دينار عراقي عبر وسيط WASIT.`,
+          },
           { property: "og:title", content: `${loaderData.title} — وسيط WASIT` },
-          { property: "og:description", content: loaderData.description.slice(0, 150) || loaderData.title },
+          {
+            property: "og:description",
+            content: loaderData.description.slice(0, 150) || loaderData.title,
+          },
           { property: "og:type", content: "website" },
           { name: "twitter:card", content: "summary_large_image" },
         ]
@@ -109,9 +122,18 @@ function ListingPage() {
       <div>
         <div className="aspect-[4/3] overflow-hidden rounded-2xl border border-border bg-muted">
           {image ? (
-            <img src={image} alt={l.title} width={800} height={600} fetchPriority="high" className="size-full object-cover" />
+            <img
+              src={image}
+              alt={l.title}
+              width={800}
+              height={600}
+              fetchPriority="high"
+              className="size-full object-cover"
+            />
           ) : (
-            <div className="flex size-full items-center justify-center text-sm text-muted-foreground">بدون صورة</div>
+            <div className="flex size-full items-center justify-center text-sm text-muted-foreground">
+              بدون صورة
+            </div>
           )}
         </div>
         {l.images.length > 1 ? (
@@ -124,7 +146,14 @@ function ListingPage() {
                 aria-label={`الصورة ${i + 1}`}
                 className={`size-16 shrink-0 overflow-hidden rounded-xl border-2 ${i === active ? "border-primary" : "border-border"}`}
               >
-                <img src={src} alt="" width={64} height={64} loading="lazy" className="size-full object-cover" />
+                <img
+                  src={src}
+                  alt=""
+                  width={64}
+                  height={64}
+                  loading="lazy"
+                  className="size-full object-cover"
+                />
               </button>
             ))}
           </div>
@@ -135,7 +164,9 @@ function ListingPage() {
         <div>
           {l.category ? <p className="text-sm font-medium text-primary">{l.category}</p> : null}
           <h1 className="mt-1 text-2xl font-extrabold leading-snug">{l.title}</h1>
-          <p className="mt-3 text-3xl font-extrabold text-primary text-glow">{formatIQD(l.price_iqd)}</p>
+          <p className="mt-3 text-3xl font-extrabold text-primary text-glow">
+            {formatIQD(l.price_iqd)}
+          </p>
           <p className="mt-1 text-xs text-muted-foreground">نُشر في {formatDate(l.created_at)}</p>
         </div>
 
@@ -145,7 +176,9 @@ function ListingPage() {
             <p className="truncate font-bold">{l.seller.name}</p>
             <p className="flex shrink-0 items-center gap-1 text-sm">
               <Star className="size-4 fill-primary text-primary" />
-              {l.seller.ratingAvg !== null ? `${l.seller.ratingAvg} (${l.seller.ratingCount})` : "لا تقييمات بعد"}
+              {l.seller.ratingAvg !== null
+                ? `${l.seller.ratingAvg} (${l.seller.ratingCount})`
+                : "لا تقييمات بعد"}
             </p>
           </div>
         </div>
@@ -164,14 +197,19 @@ function ListingPage() {
               className="h-12 w-full rounded-xl text-base font-extrabold neon-glow"
               disabled={busy}
               title="بدء صفقة عبر الوسيط؟"
-              description={`سيُحجز الإعلان لك وتُنشأ صفقة بمبلغ ${formatIQD(l.price_iqd)}. تدفع للتطبيق، ولا يُحوَّل المبلغ للبائع إلا بعد تأكيدك الاستلام.`}
+              description={`سيُحجز الإعلان لك وتُنشأ صفقة بمبلغ ${formatIQD(l.price_iqd)}. الدفع ومراجعة إثبات التحويل وصرف مستحق البائع تتم يدوياً؛ رفع الإيصال لا يعني تأكيد وصول المال.`}
               confirmLabel="ابدأ الصفقة"
               onConfirm={buy}
             >
               <ShieldCheck />
               اشترِ عبر الوسيط
             </ConfirmButton>
-            <Button variant="outline" className="h-12 w-full rounded-xl" disabled={busy} onClick={() => void message()}>
+            <Button
+              variant="outline"
+              className="h-12 w-full rounded-xl"
+              disabled={busy}
+              onClick={() => void message()}
+            >
               <MessageCircle />
               راسل البائع
             </Button>
@@ -207,7 +245,9 @@ function ListingPage() {
         ) : null}
 
         <p className="text-xs leading-6 text-muted-foreground">
-          لحمايتك: لا تدفع ولا تسلّم أي شيء خارج التطبيق. الوسيط لا يضمن الصفقات التي تتم خارجه.
+          لا تضع بيانات الدخول أو رموز التحقق في الإعلان. تحقق من شروط ناشر اللعبة بخصوص نقل الحساب،
+          ولا تتابع إذا كان البيع ممنوعاً. الدفع ومراجعة الإيصال والصرف تتم يدوياً؛ الوسيط لا يضمن أي
+          اتفاق أو تحويل يتم خارج إجراءات المنصة.
         </p>
       </div>
     </div>

@@ -19,7 +19,8 @@ const marketQuery = (deps: MarketSearch) =>
 export const Route = createFileRoute("/")({
   validateSearch: (s: Record<string, unknown>): MarketSearch => {
     const rawQ = s["q"];
-    const q = typeof rawQ === "string" || typeof rawQ === "number" ? String(rawQ).trim().slice(0, 100) : "";
+    const q =
+      typeof rawQ === "string" || typeof rawQ === "number" ? String(rawQ).trim().slice(0, 100) : "";
     const cat = s["cat"];
     return {
       ...(q ? { q } : {}),
@@ -33,15 +34,16 @@ export const Route = createFileRoute("/")({
   loader: ({ context, deps }) => context.queryClient.ensureQueryData(marketQuery(deps)),
   head: () => ({
     meta: [
-      { title: "وسيط WASIT — سوق آمن للألعاب والبرامج والمنتجات الرقمية" },
+      { title: "وسيط WASIT — سوق حسابات الألعاب" },
       {
         name: "description",
-        content: "تصفّح إعلانات الألعاب والبرامج والحسابات والمنتجات الرقمية بالدينار العراقي، واشترِ عبر وسيط يحفظ حقك.",
+        content:
+          "سوق عراقي متخصص في حسابات الألعاب. نسّق الصفقة والتسليم عبر وسيط WASIT، وتحقق من شروط نقل الحساب لدى ناشر اللعبة.",
       },
-      { property: "og:title", content: "وسيط WASIT — سوق آمن للمنتجات الرقمية" },
+      { property: "og:title", content: "وسيط WASIT — سوق حسابات الألعاب" },
       {
         property: "og:description",
-        content: "بيع واشترِ الألعاب والبرامج والمنتجات الرقمية عبر وسيط يضمن حق الطرفين.",
+        content: "بيع وشراء حسابات الألعاب مع تنسيق يدوي للصفقة والتسليم.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -70,9 +72,21 @@ function MarketError({ reset }: ErrorComponentProps) {
 }
 
 const steps = [
-  { n: "1", title: "المشتري يدفع للوسيط", text: "المبلغ يبقى محفوظاً لدى التطبيق ولا يصل للبائع مباشرة." },
-  { n: "2", title: "البائع يسلّم المنتج", text: "التسليم يتم داخل محادثة الصفقة بعد تأكيد الدفع." },
-  { n: "3", title: "تأكيد ثم تحويل", text: "بعد تأكيد المشتري للاستلام يُحوَّل المبلغ للبائع." },
+  {
+    n: "1",
+    title: "اتفقا على الصفقة",
+    text: "ابدأ صفقة داخل WASIT وتحقق من السعر وبيانات حساب اللعبة وشروط نقل ملكيته.",
+  },
+  {
+    n: "2",
+    title: "إثبات الدفع والتحقق",
+    text: "ترفع إثبات التحويل وتراجعه الإدارة يدوياً؛ رفع الإيصال وحده لا يعني استلام المال.",
+  },
+  {
+    n: "3",
+    title: "تسليم ثم إقفال يدوي",
+    text: "بعد تحقق الدفع، يسلّم البائع الحساب، ويؤكد المشتري الاستلام، ثم تُنسّق الإدارة صرف المبلغ يدوياً.",
+  },
 ];
 
 function Index() {
@@ -93,28 +107,33 @@ function Index() {
 
   const chip =
     "shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition-colors border-border bg-surface text-muted-foreground hover:text-foreground";
-  const chipActive = "shrink-0 rounded-full border px-4 py-1.5 text-sm font-bold border-primary bg-primary text-primary-foreground";
+  const chipActive =
+    "shrink-0 rounded-full border px-4 py-1.5 text-sm font-bold border-primary bg-primary text-primary-foreground";
 
   return (
     <div className="space-y-7">
       <section className="hero-grid -mx-4 -mt-5 border-b border-border px-4 pb-8 pt-10 text-center">
         <p className="mx-auto inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
           <ShieldCheck className="size-4" />
-          وسيط يضمن حق البائع والمشتري
+          وسيط لحسابات الألعاب فقط
         </p>
         <h1 className="mx-auto mt-4 max-w-xl text-3xl font-extrabold leading-snug sm:text-5xl sm:leading-tight">
-          بيع واشترِ منتجاتك الرقمية <span className="text-primary text-glow">بأمان</span>
+          حسابات ألعاب، وصفقات <span className="text-primary text-glow">أوضح</span>
         </h1>
         <p className="mx-auto mt-3 max-w-md text-sm text-muted-foreground sm:text-base">
-          ألعاب، برامج، حسابات ومنتجات رقمية بالدينار العراقي. لا يصل المال للبائع حتى تستلم ما اشتريت.
+          سوق متخصص بحسابات الألعاب بالدينار العراقي. الدفع والتحقق وصرف مستحق البائع تتم يدوياً،
+          وليست هناك تحويلات آلية داخل التطبيق.
         </p>
-        <form onSubmit={onSearch} className="mx-auto mt-6 grid max-w-xl grid-cols-[minmax(0,1fr)_auto] gap-2">
+        <form
+          onSubmit={onSearch}
+          className="mx-auto mt-6 grid max-w-xl grid-cols-[minmax(0,1fr)_auto] gap-2"
+        >
           <input
             type="search"
             value={term}
             onChange={(e) => setTerm(e.target.value)}
-            placeholder="ابحث عن لعبة أو برنامج..."
-            aria-label="ابحث عن لعبة أو برنامج"
+            placeholder="ابحث عن لعبة أو حساب..."
+            aria-label="ابحث عن لعبة أو حساب"
             className={fieldClass}
           />
           <Button type="submit" className="h-auto rounded-xl px-5 neon-glow">
@@ -125,7 +144,11 @@ function Index() {
       </section>
 
       <section aria-label="الأقسام" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
-        <Link to="/" search={search.q ? { q: search.q } : {}} className={search.cat ? chip : chipActive}>
+        <Link
+          to="/"
+          search={search.q ? { q: search.q } : {}}
+          className={search.cat ? chip : chipActive}
+        >
           الكل
         </Link>
         {data.categories.map((c) => (
@@ -184,7 +207,9 @@ function Index() {
                 </div>
                 <div className="p-3">
                   <h2 className="line-clamp-2 min-h-10 text-sm font-bold leading-5">{l.title}</h2>
-                  <p className="mt-2 text-base font-extrabold text-primary">{formatIQD(l.price_iqd)}</p>
+                  <p className="mt-2 text-base font-extrabold text-primary">
+                    {formatIQD(l.price_iqd)}
+                  </p>
                 </div>
               </Link>
             ))}
@@ -205,7 +230,9 @@ function Index() {
       </section>
 
       <p className="text-center text-xs leading-6 text-muted-foreground">
-        يُمنع بيع المنتجات المسروقة أو البرامج المقرصنة أو أي منتج تمنع شروط مزوّده نقل ملكيته.
+        يُسمح فقط بحسابات الألعاب التي يملكها البائع ويجيز ناشرها نقلها. لا تضع كلمات مرور أو رموز
+        تحقق في الإعلان أو المحادثة. بيع الحسابات قد يخالف شروط بعض الألعاب؛ تحقّق من سياسة الناشر
+        قبل المتابعة.
       </p>
     </div>
   );

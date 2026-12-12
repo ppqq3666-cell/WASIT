@@ -9,7 +9,8 @@ function publicClient(): SupabaseClient<Database> {
     global: {
       fetch: (input, init) => {
         const h = new Headers(init?.headers);
-        if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`) h.delete("Authorization");
+        if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`)
+          h.delete("Authorization");
         h.set("apikey", key);
         return fetch(input, { ...init, headers: h });
       },
@@ -35,20 +36,29 @@ async function signed(sb: SupabaseClient<Database>, paths: string[]) {
 
 export async function fetchMarket(input: { q?: string | undefined; cat?: string | undefined }) {
   const sb = publicClient();
+  const { data: categories, error: categoryError } = await sb
+    .from("categories")
+    .select("id,name")
+    .eq("is_active", true);
+  const accountCategory = categories?.find((category) => category.name.trim() === "حسابات");
+  if (categoryError || !accountCategory || (input.cat && input.cat !== accountCategory.id)) {
+    return {
+      categories: accountCategory ? [accountCategory] : [],
+      failed: Boolean(categoryError),
+      listings: [],
+    };
+  }
   let query = sb
     .from("listings")
     .select("id,title,price_iqd,images,category_id,created_at")
     .eq("status", "approved")
+    .eq("category_id", accountCategory.id)
     .order("created_at", { ascending: false })
     .limit(60);
-  if (input.cat) query = query.eq("category_id", input.cat);
   const term = input.q?.replace(/[%_,()\\*"]/g, " ").trim();
   if (term) query = query.or(`title.ilike.%${term}%,description.ilike.%${term}%`);
 
-  const [cats, rows] = await Promise.all([
-    sb.from("categories").select("id,name").eq("is_active", true).order("sort_order"),
-    query,
-  ]);
+  const rows = await query;
   if (rows.error) console.error("market listings", rows.error.message);
   const listings = rows.data ?? [];
   const covers = await signed(
@@ -56,7 +66,7 @@ export async function fetchMarket(input: { q?: string | undefined; cat?: string 
     listings.map((l) => l.images[0] ?? ""),
   );
   return {
-    categories: cats.data ?? [],
+    categories: [accountCategory],
     failed: Boolean(rows.error),
     listings: listings.map((l) => ({
       id: l.id,
@@ -91,6 +101,7 @@ export async function fetchListingDetail(id: string) {
       .limit(5),
     signed(sb, l.images),
   ]);
+  if (category.data?.name.trim() !== "حسابات") return null;
   const all = ratings.data ?? [];
   const total = all.reduce((sum, r) => sum + r.rating, 0);
   return {
